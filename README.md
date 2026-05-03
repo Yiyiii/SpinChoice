@@ -1,1 +1,2 @@
+[English instructions]
 Using TRAE SOLO, it addresses the daily indecision and low decision-making efficiency of people with choice difficulties, and has developed a random spinning wheel web application that allows customizable options, evenly distributed display, random selection, and supports viewing of historical logs. The application is purely front-end with zero dependencies, the UI adopts a modern frosted glass style, operations are simple, and it also adds contextual details, fulfilling the core requirements of 'quick decision-making and convenient review'.
