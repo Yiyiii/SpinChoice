@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>转个答案 - 选择困难症终结者</title>
+    <style>
+        :root {
+            --color-bg: #F5F3F0;
+            --color-primary: #8B9A7B;
+            --color-primary-hover: #7A8A6A;
+            --color-text: #4A4A4A;
+            --color-text-secondary: #7A7A7A;
+            --color-text-highlight: #5A5A5A;
+            --color-error: #C47A7A;
+            --color-accent: #B5A8B7;
+            --color-white: #FFFFFF;
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --shadow-modal: 0 10px 40px rgba(0, 0, 0, 0.15);
+            --radius-small: 8px;
+            --radius-medium: 12px;
+            --radius-large: 20px;
+            --transition-fast: 150ms ease;
+            --transition-normal: 300ms ease;
+            --font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--color-bg);
+            color: var(--color-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(168, 181, 160, 0.25);
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(-10px) translateX(-10px); }
+            75% { transform: translateY(-30px) translateX(5px); }
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--color-text-highlight);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .input-section {
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid rgba(168, 181, 160, 0.3);
+            border-radius: var(--radius-medium);
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font-size: 15px;
+            color: var(--color-text);
+            transition: all var(--transition-normal);
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--color-text-secondary);
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(139, 154, 123, 0.15);
+        }
+
+        .error-message {
+            font-size: 12px;
+            color: var(--color-error);
+            height: 18px;
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .btn-add {
+            height: 48px;
+            padding: 0 24px;
+            border: none;
+            border-radius: var(--radius-medium);
+            background: var(--color-primary);
+            color: var(--color-white);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background: var(--color-primary-hover);
+            transform: scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-add:active {
+            transform: scale(0.98);
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            min-height: 36px;
+        }
+
+        .option-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(168, 181, 160, 0.2);
+            border-radius: var(--radius-small);
+            font-size: 14px;
+            color: var(--color-text);
+            animation: tagEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: all var(--transition-normal);
+        }
+
+        @keyframes tagEnter {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .option-tag.removing {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .btn-delete {
+            width: 18px;
+            height: 18px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all var(--transition-fast);
+            padding: 0;
+        }
+
+        .btn-delete:hover {
+            background: rgba(196, 122, 122, 0.2);
+            color: var(--color-error);
+        }
+
+        .btn-clear {
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            padding: 8px 0;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+        }
+
+        .btn-clear:hover {
+            color: var(--color-error);
+            text-decoration: underline;
+        }
+
+        .scene-section {
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+
+        .scene-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .scene-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .scene-header h2 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-highlight);
+        }
+
+        .btn-save-template {
+            background: rgba(181, 168, 183, 0.2);
+            border: none;
+            color: var(--color-accent);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-save-template:hover {
+            background: rgba(181, 168, 183, 0.35);
+            transform: scale(1.02);
+        }
+
+        .btn-add-scene {
+            background: var(--color-primary);
+            border: none;
+            color: var(--color-white);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+            margin-left: 8px;
+        }
+
+        .btn-add-scene:hover {
+            background: var(--color-primary-hover);
+            transform: scale(1.02);
+        }
+
+        .scene-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .scene-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: var(--radius-medium);
+            padding: 12px 8px;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            border: 2px solid transparent;
+            position: relative;
+            text-align: center;
+        }
+
+        .scene-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+            border-color: rgba(168, 181, 160, 0.3);
+        }
+
+        .scene-card.active {
+            border-color: var(--color-primary);
+            background: rgba(168, 181, 160, 0.1);
+        }
+
+        .scene-icon {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .scene-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 2px;
+        }
+
+        .scene-count {
+            font-size: 10px;
+            color: var(--color-text-secondary);
+        }
+
+        .scene-card.custom .scene-icon {
+            color: var(--color-accent);
+        }
+
+        .scene-card .btn-edit-scene {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 50%;
+            opacity: 0;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scene-card:hover .btn-edit-scene {
+            opacity: 1;
+        }
+
+        .btn-edit-scene:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: var(--color-text);
+        }
+
+        .scene-card .btn-delete-scene {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: rgba(196, 122, 122, 0.15);
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 50%;
+            opacity: 0;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scene-card:hover .btn-delete-scene {
+            opacity: 1;
+        }
+
+        .btn-delete-scene:hover {
+            background: rgba(196, 122, 122, 0.25);
+            color: var(--color-error);
+        }
+
+        .wheel-section {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            animation: fadeInUp 0.6s ease 0.4s both;
+        }
+
+        .wheel-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #wheelCanvas {
+            border-radius: 50%;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid var(--color-primary);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+            z-index: 10;
+        }
+
+        .pointer::after {
+            content: '';
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 16px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-start {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-soft);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-primary);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: scale(1.08);
+            box-shadow: var(--shadow-hover);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .btn-start:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-start:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .btn-start .icon {
+            font-size: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--color-white);
+            border-radius: var(--radius-large);
+            padding: 32px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow-modal);
+            transform: scale(0.9) translateY(20px);
+            transition: all var(--transition-normal);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            color: var(--color-text-highlight);
+            margin-bottom: 12px;
+        }
+
+        .modal p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: var(--radius-medium);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+        }
+
+        .modal-btn-primary {
+            background: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .modal-btn-primary:hover {
+            background: var(--color-primary-hover);
+            transform: scale(1.02);
+        }
+
+        .modal-btn-secondary {
+            background: rgba(168, 181, 160, 0.2);
+            color: var(--color-text);
+        }
+
+        .modal-btn-secondary:hover {
+            background: rgba(168, 181, 160, 0.35);
+        }
+
+        .modal-btn:active {
+            transform: scale(0.98);
+        }
+
+        .result-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin: 16px 0;
+            word-break: break-all;
+        }
+
+        .modal-form {
+            margin-top: 16px;
+        }
+
+        .modal-form-group {
+            margin-bottom: 16px;
+        }
+
+        .modal-form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text);
+            margin-bottom: 6px;
+        }
+
+        .modal-form-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid rgba(168, 181, 160, 0.3);
+            border-radius: var(--radius-small);
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            color: var(--color-text);
+            transition: all var(--transition-normal);
+        }
+
+        .modal-form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(139, 154, 123, 0.15);
+        }
+
+        .modal-form-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px 12px;
+            border: 1px solid rgba(168, 181, 160, 0.3);
+            border-radius: var(--radius-small);
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            color: var(--color-text);
+            font-family: inherit;
+            resize: vertical;
+            transition: all var(--transition-normal);
+        }
+
+        .modal-form-textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(139, 154, 123, 0.15);
+        }
+
+        .modal-form-hint {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .wrapper {
+                padding: 24px 16px 50px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .btn-add {
+                width: 100%;
+                height: 44px;
+            }
+
+            .btn-start {
+                width: 64px;
+                height: 64px;
+                font-size: 12px;
+            }
+
+            .btn-start .icon {
+                font-size: 18px;
+            }
+
+            .pointer {
+                border-left-width: 10px;
+                border-right-width: 10px;
+                border-top-width: 20px;
+            }
+
+            .pointer::after {
+                border-left-width: 6px;
+                border-right-width: 6px;
+                border-top-width: 14px;
+                top: -20px;
+            }
+
+            .modal {
+                padding: 24px;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .wheel-section {
+                transform: scale(0.9);
+            }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .stats-section {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease 0.5s both;
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stats-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text-highlight);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: var(--radius-medium);
+            padding: 16px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stats-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stats-bar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 160px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .stats-bar-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .stats-bar-container::-webkit-scrollbar-track {
+            background: rgba(168, 181, 160, 0.1);
+            border-radius: 3px;
+        }
+
+        .stats-bar-container::-webkit-scrollbar-thumb {
+            background: rgba(168, 181, 160, 0.4);
+            border-radius: 3px;
+        }
+
+        .stats-bar-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(168, 181, 160, 0.6);
+        }
+
+        .stats-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .stats-bar-item:hover {
+            background: rgba(168, 181, 160, 0.1);
+        }
+
+        .stats-bar-item.active {
+            background: rgba(168, 181, 160, 0.2);
+        }
+
+        .stats-bar-item.active .stats-bar-label {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .stats-bar-label {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            width: 50px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .stats-bar-wrapper {
+            flex: 1;
+            height: 8px;
+            background: rgba(168, 181, 160, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stats-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            min-width: 4px;
+        }
+
+        .stats-bar-value {
+            font-size: 11px;
+            color: var(--color-primary);
+            font-weight: 600;
+            min-width: 20px;
+            text-align: right;
+        }
+
+        .stats-empty {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .stats-more {
+            font-size: 10px;
+            color: var(--color-text-secondary);
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        .log-section {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease 0.6s both;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .log-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text-highlight);
+        }
+
+        .btn-clear-logs {
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-clear-logs:hover {
+            color: var(--color-error);
+            background: rgba(196, 122, 122, 0.1);
+        }
+
+        .btn-toggle-logs {
+            background: rgba(168, 181, 160, 0.2);
+            border: none;
+            color: var(--color-primary);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 8px;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-toggle-logs:hover {
+            background: rgba(168, 181, 160, 0.35);
+            transform: scale(1.02);
+        }
+
+        .log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .log-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .log-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .log-list::-webkit-scrollbar-thumb {
+            background: rgba(168, 181, 160, 0.4);
+            border-radius: 2px;
+        }
+
+        .log-item {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: var(--radius-medium);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all var(--transition-normal);
+            animation: logEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes logEnter {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .log-item:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .log-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .log-result-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .log-result-label {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .log-result-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .log-time {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .log-scene {
+            font-size: 11px;
+            color: var(--color-accent);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .log-scene-tag {
+            background: rgba(181, 168, 183, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .log-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .log-option-tag {
+            font-size: 11px;
+            padding: 4px 8px;
+            background: rgba(168, 181, 160, 0.15);
+            border-radius: 4px;
+            color: var(--color-text);
+        }
+
+
+
+        .log-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-replay {
+            background: rgba(168, 181, 160, 0.2);
+            border: none;
+            color: var(--color-primary);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-replay:hover {
+            background: rgba(168, 181, 160, 0.35);
+            transform: scale(1.02);
+        }
+
+        .btn-replay:active {
+            transform: scale(0.98);
+        }
+
+        .btn-delete-log {
+            background: rgba(196, 122, 122, 0.15);
+            border: none;
+            color: var(--color-error);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-delete-log:hover {
+            background: rgba(196, 122, 122, 0.25);
+            transform: scale(1.02);
+        }
+
+        .btn-delete-log:active {
+            transform: scale(0.98);
+        }
+
+        .log-empty {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(168, 181, 160, 0.2);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="wrapper">
+        <header class="header">
+            <h1>转个答案</h1>
+            <p>选择困难症终结者</p>
+        </header>
+
+        <section class="input-section">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="text" id="optionInput" placeholder="输入选项后点击添加" maxlength="50">
+                </div>
+                <button class="btn-add" id="btnAdd">添加选项</button>
+            </div>
+            <div class="error-message" id="errorMessage"></div>
+            <div class="options-container" id="optionsContainer"></div>
+            <button class="btn-clear" id="btnClear" style="display: none;">清空所有选项</button>
+        </section>
+
+        <section class="scene-section">
+            <div class="scene-header">
+                <h2>常用场景</h2>
+                <div class="scene-actions">
+                    <button class="btn-save-template" id="btnSaveTemplate">保存为模板</button>
+                    <button class="btn-add-scene" id="btnAddScene">+ 添加场景</button>
+                </div>
+            </div>
+            <div class="scene-grid" id="sceneGrid"></div>
+        </section>
+
+        <section class="wheel-section">
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <canvas id="wheelCanvas"></canvas>
+                <button class="btn-start" id="btnStart">
+                    <span class="icon">✦</span>
+                    <span>开始</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <div class="stats-header">
+                <h2>简单统计</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stats-card">
+                    <div class="stats-card-title">📊 场景统计</div>
+                    <div class="stats-bar-container" id="sceneStats"></div>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-card-title" id="optionStatsTitle">🎯 选项统计</div>
+                    <div class="stats-bar-container" id="optionStats"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="log-section">
+            <div class="log-header">
+                <h2>转动日志</h2>
+                <button class="btn-clear-logs" id="btnClearLogs" style="display: none;">清空日志</button>
+            </div>
+            <div class="log-list" id="logList"></div>
+        </section>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'spinChoiceOptions';
+        const STORAGE_KEY_LOGS = 'spinChoiceLogs';
+        const STORAGE_KEY_TEMPLATES = 'spinChoiceTemplates';
+        const MORANDI_COLORS = [
+            '#A8B5A0', '#C4B7A6', '#B5A8B7', '#A8B5C4',
+            '#D4C4B0', '#B7C4A8', '#C9B8D4', '#D9C4B0',
+            '#B5C4B7', '#C4C4B5', '#B7B5C4', '#C4B5B7'
+        ];
+
+        const PRESET_SCENES = {
+            food: { id: 'food', name: '三餐', icon: '🍽️', options: ['吃火锅', '吃烧烤', '吃日料', '吃西餐', '吃中餐', '吃快餐'] },
+            travel: { id: 'travel', name: '出行', icon: '🚗', options: ['自驾', '地铁', '公交', '打车', '骑行', '步行'] },
+            shopping: { id: 'shopping', name: '购物', icon: '🛒', options: ['淘宝', '京东', '拼多多', '美团', '抖音', '小红书'] },
+            outfit: { id: 'outfit', name: '穿搭', icon: '👔', options: ['休闲风', '通勤风', '运动风', '甜美风', '复古风', '极简风'] }
+        };
+
+        let options = [];
+        let logs = [];
+        let templates = [];
+        let currentRotation = 0;
+        let isSpinning = false;
+        let isLogsExpanded = false;
+        let currentScene = null;
+        let selectedSceneFilter = null;
+
+        const elements = {
+            loadingOverlay: document.getElementById('loadingOverlay'),
+            particles: document.getElementById('particles'),
+            optionInput: document.getElementById('optionInput'),
+            btnAdd: document.getElementById('btnAdd'),
+            errorMessage: document.getElementById('errorMessage'),
+            optionsContainer: document.getElementById('optionsContainer'),
+            btnClear: document.getElementById('btnClear'),
+            canvas: document.getElementById('wheelCanvas'),
+            btnStart: document.getElementById('btnStart'),
+            modalOverlay: document.getElementById('modalOverlay'),
+            modalContent: document.getElementById('modalContent'),
+            logList: document.getElementById('logList'),
+            btnClearLogs: document.getElementById('btnClearLogs'),
+            logHeader: document.querySelector('.log-header'),
+            wheelSection: document.querySelector('.wheel-section'),
+            sceneGrid: document.querySelector('.scene-grid'),
+            btnSaveTemplate: document.querySelector('.btn-save-template'),
+            btnAddScene: document.getElementById('btnAddScene')
+        };
+
+        const ctx = elements.canvas.getContext('2d');
+
+        function init() {
+            loadOptions();
+            loadLogs();
+            loadTemplates();
+            setupCanvas();
+            createParticles();
+            renderOptions();
+            renderLogs();
+            renderStats();
+            renderScenes();
+            drawWheel();
+            bindEvents();
+
+            setTimeout(() => {
+                elements.loadingOverlay.classList.add('hidden');
+            }, 500);
+        }
+
+        function loadTemplates() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY_TEMPLATES);
+                if (stored) {
+                    templates = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.warn('Could not load templates from localStorage');
+            }
+        }
+
+        function saveTemplates() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates));
+            } catch (e) {
+                console.warn('Could not save templates to localStorage');
+            }
+        }
+
+        function loadLogs() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY_LOGS);
+                if (stored) {
+                    logs = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.warn('Could not load logs from localStorage');
+            }
+        }
+
+        function saveLogs() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+            } catch (e) {
+                console.warn('Could not save logs to localStorage');
+            }
+        }
+
+        function addLog(result) {
+            const logItem = {
+                id: Date.now(),
+                result: result,
+                options: [...options],
+                scene: currentScene,
+                timestamp: new Date().toISOString()
+            };
+            logs.unshift(logItem);
+            if (logs.length > 50) {
+                logs.pop();
+            }
+            saveLogs();
+            renderLogs();
+            renderStats();
+        }
+
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hour = String(date.getHours()).padStart(2, '0');
+            const minute = String(date.getMinutes()).padStart(2, '0');
+            const second = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+        }
+
+        function renderStats() {
+            const sceneStatsContainer = document.getElementById('sceneStats');
+            const optionStatsContainer = document.getElementById('optionStats');
+            const optionStatsTitle = document.getElementById('optionStatsTitle');
+
+            if (logs.length === 0) {
+                sceneStatsContainer.innerHTML = '<div class="stats-empty">暂无数据</div>';
+                optionStatsContainer.innerHTML = '<div class="stats-empty">暂无数据</div>';
+                optionStatsTitle.innerHTML = '🎯 选项统计';
+                return;
+            }
+
+            if (selectedSceneFilter) {
+                optionStatsTitle.innerHTML = `🎯 ${escapeHtml(selectedSceneFilter)}`;
+            } else {
+                optionStatsTitle.innerHTML = '🎯 选项统计';
+            }
+
+            const sceneCounts = {};
+            const sceneOrder = [];
+            const optionCounts = {};
+            const total = logs.length;
+
+            logs.forEach(log => {
+                if (log.scene && !sceneCounts[log.scene]) {
+                    sceneOrder.push(log.scene);
+                }
+                if (log.scene) {
+                    sceneCounts[log.scene] = (sceneCounts[log.scene] || 0) + 1;
+                }
+                
+                if (!selectedSceneFilter || log.scene === selectedSceneFilter) {
+                    optionCounts[log.result] = (optionCounts[log.result] || 0) + 1;
+                }
+            });
+
+            const sceneData = sceneOrder.map(name => ({
+                name,
+                count: sceneCounts[name],
+                percent: (sceneCounts[name] / total * 100).toFixed(0)
+            }));
+
+            const optionTotal = Object.values(optionCounts).reduce((a, b) => a + b, 0);
+            const optionData = Object.entries(optionCounts)
+                .map(([name, count]) => ({ name, count, percent: (count / (optionTotal || 1) * 100).toFixed(0) }))
+                .sort((a, b) => b.count - a.count);
+
+            if (sceneData.length === 0) {
+                sceneStatsContainer.innerHTML = '<div class="stats-empty">暂无场景数据</div>';
+            } else {
+                sceneStatsContainer.innerHTML = sceneData.map(item => `
+                    <div class="stats-bar-item ${selectedSceneFilter === item.name ? 'active' : ''}" data-scene="${escapeHtml(item.name)}">
+                        <span class="stats-bar-label" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+                        <div class="stats-bar-wrapper">
+                            <div class="stats-bar" style="width: ${Math.max(item.percent, 10)}%"></div>
+                        </div>
+                        <span class="stats-bar-value">${item.count}</span>
+                    </div>
+                `).join('');
+                
+                sceneStatsContainer.querySelectorAll('.stats-bar-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const sceneName = item.dataset.scene;
+                        if (selectedSceneFilter === sceneName) {
+                            selectedSceneFilter = null;
+                        } else {
+                            selectedSceneFilter = sceneName;
+                        }
+                        renderStats();
+                    });
+                });
+            }
+
+            if (optionData.length === 0) {
+                optionStatsContainer.innerHTML = selectedSceneFilter 
+                    ? '<div class="stats-empty">该场景暂无数据</div>'
+                    : '<div class="stats-empty">暂无选项数据</div>';
+            } else {
+                optionStatsContainer.innerHTML = optionData.map(item => `
+                    <div class="stats-bar-item">
+                        <span class="stats-bar-label" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+                        <div class="stats-bar-wrapper">
+                            <div class="stats-bar" style="width: ${Math.max(item.percent, 10)}%"></div>
+                        </div>
+                        <span class="stats-bar-value">${item.count}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderLogs() {
+            elements.logList.innerHTML = '';
+            
+            if (logs.length === 0) {
+                elements.logList.innerHTML = '<div class="log-empty">暂无转动记录</div>';
+                elements.btnClearLogs.style.display = 'none';
+                const existingToggle = elements.logHeader.querySelector('.btn-toggle-logs');
+                if (existingToggle) existingToggle.remove();
+                return;
+            }
+
+            elements.btnClearLogs.style.display = 'block';
+
+            const logsToShow = isLogsExpanded ? logs : logs.slice(0, 3);
+
+            logsToShow.forEach(log => {
+                const logDiv = document.createElement('div');
+                logDiv.className = 'log-item';
+                logDiv.dataset.logId = log.id;
+                
+                const optionsHtml = log.options.map(opt => 
+                    `<span class="log-option-tag">${escapeHtml(opt)}</span>`
+                ).join('');
+                
+                const sceneHtml = log.scene ? 
+                    `<div class="log-scene">场景: <span class="log-scene-tag">${escapeHtml(log.scene)}</span></div>` : '';
+                
+                logDiv.innerHTML = `
+                    <div class="log-result">
+                        <div class="log-result-left">
+                            <span class="log-result-label">结果:</span>
+                            <span class="log-result-value">${escapeHtml(log.result)}</span>
+                        </div>
+                        <div class="log-actions">
+                            <button class="btn-replay" data-log-id="${log.id}">再来一次</button>
+                            <button class="btn-delete-log" data-log-id="${log.id}">删除</button>
+                        </div>
+                    </div>
+                    <div class="log-time">${formatDateTime(log.timestamp)}</div>
+                    ${sceneHtml}
+                    <div class="log-options">${optionsHtml}</div>
+                `;
+                
+                elements.logList.appendChild(logDiv);
+            });
+
+            elements.logList.querySelectorAll('.btn-replay').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const logId = parseInt(e.target.dataset.logId);
+                    replayLog(logId);
+                });
+            });
+
+            elements.logList.querySelectorAll('.btn-delete-log').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const logId = parseInt(e.target.dataset.logId);
+                    deleteLog(logId);
+                });
+            });
+
+            const existingToggle = elements.logHeader.querySelector('.btn-toggle-logs');
+            if (logs.length > 3) {
+                if (!existingToggle) {
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.className = 'btn-toggle-logs';
+                    toggleBtn.textContent = isLogsExpanded ? '收起' : `展开全部 (${logs.length}条)`;
+                    toggleBtn.addEventListener('click', toggleLogs);
+                    elements.logHeader.insertBefore(toggleBtn, elements.btnClearLogs);
+                } else {
+                    existingToggle.textContent = isLogsExpanded ? '收起' : `展开全部 (${logs.length}条)`;
+                }
+            } else if (existingToggle) {
+                existingToggle.remove();
+            }
+        }
+
+        function toggleLogs() {
+            isLogsExpanded = !isLogsExpanded;
+            renderLogs();
+        }
+
+        function replayLog(logId) {
+            const log = logs.find(l => l.id === logId);
+            if (!log) return;
+            
+            options = [...log.options];
+            saveOptions();
+            renderOptions();
+            drawWheel();
+            
+            elements.wheelSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function deleteLog(logId) {
+            showModal({
+                title: '确认删除',
+                message: '确定要删除这条记录吗？',
+                buttons: [
+                    { text: '取消', type: 'secondary', action: hideModal },
+                    { text: '删除', type: 'primary', action: () => {
+                        logs = logs.filter(l => l.id !== logId);
+                        saveLogs();
+                        renderLogs();
+                        renderStats();
+                        hideModal();
+                    }}
+                ]
+            });
+        }
+
+        function clearAllLogs() {
+            showModal({
+                title: '确认清空',
+                message: '确定要清空所有转动日志吗？',
+                buttons: [
+                    { text: '取消', type: 'secondary', action: hideModal },
+                    { text: '确认清空', type: 'primary', action: () => {
+                        logs = [];
+                        isLogsExpanded = false;
+                        selectedSceneFilter = null;
+                        saveLogs();
+                        renderLogs();
+                        renderStats();
+                        hideModal();
+                    }}
+                ]
+            });
+        }
+
+        function renderScenes() {
+            elements.sceneGrid.innerHTML = '';
+
+            Object.values(PRESET_SCENES).forEach(scene => {
+                const card = document.createElement('div');
+                card.className = 'scene-card';
+                card.dataset.sceneId = scene.id;
+                card.innerHTML = `
+                    <div class="scene-icon">${scene.icon}</div>
+                    <div class="scene-name">${scene.name}</div>
+                    <div class="scene-count">${scene.options.length}个选项</div>
+                    <button class="btn-edit-scene" data-scene-id="${scene.id}" title="编辑">✎</button>
+                `;
+                elements.sceneGrid.appendChild(card);
+            });
+
+            templates.forEach(template => {
+                const card = document.createElement('div');
+                card.className = 'scene-card custom';
+                card.dataset.templateId = template.id;
+                card.innerHTML = `
+                    <div class="scene-icon">📋</div>
+                    <div class="scene-name">${template.name}</div>
+                    <div class="scene-count">${template.options.length}个选项</div>
+                    <button class="btn-delete-scene" data-template-id="${template.id}" title="删除">×</button>
+                    <button class="btn-edit-scene" data-template-id="${template.id}" title="编辑">✎</button>
+                `;
+                elements.sceneGrid.appendChild(card);
+            });
+        }
+
+        function deleteTemplate(templateId) {
+            const templateToDelete = templates.find(t => t.id === templateId);
+            showModal({
+                title: '删除场景',
+                message: '确定要删除这个场景吗？该场景的历史转动数据和统计中的数据不会删除，仍可查看。',
+                buttons: [
+                    { text: '取消', type: 'secondary', action: hideModal },
+                    { text: '删除', type: 'primary', action: () => {
+                        templates = templates.filter(t => t.id !== templateId);
+                        // 如果删除的是当前选中的场景，清空 currentScene
+                        if (templateToDelete && templateToDelete.name === currentScene) {
+                            currentScene = null;
+                        }
+                        saveTemplates();
+                        renderScenes();
+                        renderLogs();
+                        renderStats();
+                        hideModal();
+                    }}
+                ]
+            });
+        }
+
+        function selectScene(sceneId) {
+            const scene = PRESET_SCENES[sceneId];
+            if (scene) {
+                options = [...scene.options];
+                currentScene = scene.name;
+                saveOptions();
+                renderOptions();
+                drawWheel();
+                highlightScene(sceneId);
+            }
+        }
+
+        function selectTemplate(templateId) {
+            const template = templates.find(t => t.id === templateId);
+            if (template) {
+                options = [...template.options];
+                currentScene = template.name;
+                saveOptions();
+                renderOptions();
+                drawWheel();
+                highlightTemplate(templateId);
+            }
+        }
+
+        function highlightScene(sceneId) {
+            document.querySelectorAll('.scene-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-scene-id="${sceneId}"]`)?.classList.add('active');
+        }
+
+        function highlightTemplate(templateId) {
+            document.querySelectorAll('.scene-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-template-id="${templateId}"]`)?.classList.add('active');
+        }
+
+        function saveCurrentAsTemplate() {
+            if (options.length === 0) {
+                showError('请先添加至少1个选项');
+                return;
+            }
+
+            const optionsStr = options.join('\n');
+            showCreateSceneModal('', optionsStr, (name, options) => {
+                const newTemplate = {
+                    id: Date.now().toString(),
+                    name: name,
+                    options: options
+                };
+                templates.push(newTemplate);
+                saveTemplates();
+                renderScenes();
+            });
+        }
+
+        function editScene(sceneId) {
+            const scene = PRESET_SCENES[sceneId];
+            if (!scene) return;
+
+            const optionsStr = scene.options.join('\n');
+            showCreateSceneModal(scene.name, optionsStr, (name, options) => {
+                PRESET_SCENES[sceneId].name = name;
+                PRESET_SCENES[sceneId].options = options;
+                renderScenes();
+                selectScene(sceneId);
+            });
+        }
+
+        function editTemplate(templateId) {
+            const templateIndex = templates.findIndex(t => t.id === templateId);
+            if (templateIndex === -1) return;
+
+            const optionsStr = templates[templateIndex].options.join('\n');
+            showCreateSceneModal(templates[templateIndex].name, optionsStr, (name, options) => {
+                templates[templateIndex].name = name;
+                templates[templateIndex].options = options;
+                saveTemplates();
+                renderScenes();
+            });
+        }
+
+        function showCreateSceneModal(initialName = '', initialOptions = '', onSave) {
+            elements.modalContent.innerHTML = `
+                <h3>${initialName ? '编辑场景' : '创建场景'}</h3>
+                <div class="modal-form">
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">场景名称</label>
+                        <input type="text" class="modal-form-input" id="modalSceneName" value="${escapeHtml(initialName)}" placeholder="例如：电影类型">
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label">选项（每行一个）</label>
+                        <textarea class="modal-form-textarea" id="modalSceneOptions" placeholder="输入选项，每行一个">${escapeHtml(initialOptions)}</textarea>
+                        <div class="modal-form-hint">每行输入一个选项，至少需要2个选项</div>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button class="modal-btn modal-btn-secondary" data-action="cancel">取消</button>
+                    <button class="modal-btn modal-btn-primary" data-action="save">保存</button>
+                </div>
+            `;
+
+            const cancelBtn = elements.modalContent.querySelector('[data-action="cancel"]');
+            const saveBtn = elements.modalContent.querySelector('[data-action="save"]');
+
+            cancelBtn.addEventListener('click', hideModal);
+            saveBtn.addEventListener('click', () => {
+                const name = document.getElementById('modalSceneName').value.trim();
+                const optionsText = document.getElementById('modalSceneOptions').value.trim();
+                
+                if (!name) {
+                    alert('请输入场景名称');
+                    return;
+                }
+
+                const options = optionsText.split('\n').map(opt => opt.trim()).filter(opt => opt);
+                if (options.length < 2) {
+                    alert('至少需要2个选项');
+                    return;
+                }
+
+                onSave(name, options);
+                hideModal();
+            });
+
+            elements.modalOverlay.classList.add('active');
+        }
+
+        function createNewScene() {
+            showCreateSceneModal('', '', (name, options) => {
+                const newScene = {
+                    id: Date.now().toString(),
+                    name: name,
+                    options: options
+                };
+                templates.push(newScene);
+                saveTemplates();
+                renderScenes();
+            });
+        }
+
+        function loadOptions() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    options = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.warn('localStorage unavailable, using memory storage');
+            }
+        }
+
+        function saveOptions() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(options));
+            } catch (e) {
+                console.warn('Could not save to localStorage');
+            }
+        }
+
+        function setupCanvas() {
+            const size = getCanvasSize();
+            const dpr = window.devicePixelRatio || 1;
+            elements.canvas.width = size * dpr;
+            elements.canvas.height = size * dpr;
+            elements.canvas.style.width = size + 'px';
+            elements.canvas.style.height = size + 'px';
+            ctx.scale(dpr, dpr);
+        }
+
+        function getCanvasSize() {
+            const width = window.innerWidth;
+            if (width <= 480) {
+                return Math.min(280, width * 0.75);
+            } else if (width <= 768) {
+                return 320;
+            }
+            return 360;
+        }
+
+        function createParticles() {
+            const count = window.innerWidth <= 480 ? 15 : 25;
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 8 + 4;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                elements.particles.appendChild(particle);
+            }
+        }
+
+        function renderOptions() {
+            elements.optionsContainer.innerHTML = '';
+            options.forEach((option, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'option-tag';
+                tag.dataset.index = index;
+                tag.innerHTML = `
+                    <span>${escapeHtml(option)}</span>
+                    <button class="btn-delete" data-index="${index}">×</button>
+                `;
+                elements.optionsContainer.appendChild(tag);
+            });
+            elements.btnClear.style.display = options.length > 0 ? 'block' : 'none';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function drawWheel() {
+            const size = getCanvasSize();
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const radius = size / 2 - 5;
+
+            ctx.clearRect(0, 0, size, size);
+
+            if (options.length === 0) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(245, 243, 240, 0.9)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(168, 181, 160, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#7A7A7A';
+                ctx.font = '14px var(--font-family)';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('添加选项开始使用', centerX, centerY);
+                return;
+            }
+
+            const sliceAngle = (Math.PI * 2) / options.length;
+
+            options.forEach((option, index) => {
+                const startAngle = index * sliceAngle + currentRotation;
+                const endAngle = startAngle + sliceAngle;
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                const gradient = ctx.createRadialGradient(
+                    centerX, centerY, 0,
+                    centerX, centerY, radius
+                );
+                const color = MORANDI_COLORS[index % MORANDI_COLORS.length];
+                gradient.addColorStop(0, lightenColor(color, 20));
+                gradient.addColorStop(1, color);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+
+                const textRadius = radius * 0.65;
+                const textX = textRadius;
+
+                ctx.fillStyle = '#4A4A4A';
+                ctx.font = 'bold 15px "Noto Sans SC", sans-serif';
+
+                const maxWidth = radius * 0.45;
+                const words = option.split('');
+                let line = '';
+                let lines = [];
+
+                for (let i = 0; i < words.length; i++) {
+                    const testLine = line + words[i];
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && i > 0) {
+                        lines.push(line);
+                        line = words[i];
+                    } else {
+                        line = testLine;
+                    }
+                }
+                lines.push(line);
+
+                lines = lines.slice(0, 2);
+                const lineHeight = 18;
+                const totalHeight = lines.length * lineHeight;
+                const startY = -totalHeight / 2 + lineHeight / 2;
+
+                lines.forEach((text, i) => {
+                    ctx.fillText(text, textX, startY + i * lineHeight);
+                });
+
+                ctx.restore();
+            });
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(168, 181, 160, 0.4)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function lightenColor(hex, percent) {
+            const num = parseInt(hex.replace('#', ''), 16);
+            const r = Math.min(255, (num >> 16) + Math.round(255 * percent / 100));
+            const g = Math.min(255, ((num >> 8) & 0x00FF) + Math.round(255 * percent / 100));
+            const b = Math.min(255, (num & 0x0000FF) + Math.round(255 * percent / 100));
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function showError(message) {
+            elements.errorMessage.textContent = message;
+            setTimeout(() => {
+                elements.errorMessage.textContent = '';
+            }, 3000);
+        }
+
+        function addOption() {
+            const value = elements.optionInput.value.trim();
+
+            if (!value) {
+                showError('选项不能为空哦');
+                return;
+            }
+
+            if (options.some(opt => opt.toLowerCase() === value.toLowerCase())) {
+                showError('该选项已存在');
+                return;
+            }
+
+            options.push(value);
+            saveOptions();
+            renderOptions();
+            drawWheel();
+            elements.optionInput.value = '';
+
+            elements.btnAdd.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                elements.btnAdd.style.transform = '';
+            }, 150);
+        }
+
+        function deleteOption(index) {
+            const tags = elements.optionsContainer.querySelectorAll('.option-tag');
+            const tag = tags[index];
+            if (tag) {
+                tag.classList.add('removing');
+                setTimeout(() => {
+                    options.splice(index, 1);
+                    saveOptions();
+                    renderOptions();
+                    drawWheel();
+                }, 300);
+            }
+        }
+
+        function clearAllOptions() {
+            showModal({
+                title: '确认清空',
+                message: '确定要清空所有选项吗？此操作不可撤销。',
+                buttons: [
+                    { text: '取消', type: 'secondary', action: hideModal },
+                    { text: '确认清空', type: 'primary', action: () => {
+                        options = [];
+                        saveOptions();
+                        renderOptions();
+                        drawWheel();
+                        hideModal();
+                    }}
+                ]
+            });
+        }
+
+        function spin() {
+            if (isSpinning) return;
+
+            if (options.length === 0) {
+                showModal({
+                    title: '提示',
+                    message: '请先添加至少1个选项哦',
+                    buttons: [
+                        { text: '确定', type: 'primary', action: hideModal }
+                    ]
+                });
+                return;
+            }
+
+            isSpinning = true;
+            elements.btnStart.disabled = true;
+
+            const spinRotations = Math.PI * 2 * (Math.floor(Math.random() * 3) + 3);
+            const randomAngle = Math.random() * Math.PI * 2;
+            const targetAngle = spinRotations + randomAngle - (currentRotation % (Math.PI * 2));
+
+            const duration = 3500;
+            const startTime = performance.now();
+
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                currentRotation = targetAngle * easeOut;
+
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    elements.btnStart.disabled = false;
+                    showResult();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function showResult() {
+            const sliceAngle = (Math.PI * 2) / options.length;
+            const normalizedRotation = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const pointerAngle = (Math.PI * 2 - normalizedRotation + Math.PI / 2) % (Math.PI * 2);
+            const selectedIndex = Math.floor(pointerAngle / sliceAngle) % options.length;
+            const result = options[selectedIndex];
+            
+            addLog(result);
+
+            showModal({
+                title: '结果是',
+                message: '',
+                result: result,
+                buttons: [
+                    { text: '再转一次', type: 'secondary', action: () => {
+                        hideModal();
+                        setTimeout(spin, 300);
+                    }},
+                    { text: '关闭', type: 'primary', action: hideModal }
+                ]
+            });
+        }
+
+        function showModal(config) {
+            let buttonsHtml = config.buttons.map(btn =>
+                `<button class="modal-btn modal-btn-${btn.type}" data-action="${btn.text}">${btn.text}</button>`
+            ).join('');
+
+            elements.modalContent.innerHTML = `
+                <h3>${config.title}</h3>
+                ${config.result ? `<div class="result-text">${escapeHtml(config.result)}</div>` : `<p>${config.message}</p>`}
+                <div class="modal-buttons">${buttonsHtml}</div>
+            `;
+
+            config.buttons.forEach(btn => {
+                elements.modalContent.querySelector(`[data-action="${btn.text}"]`).addEventListener('click', btn.action);
+            });
+
+            elements.modalOverlay.classList.add('active');
+        }
+
+        function hideModal() {
+            elements.modalOverlay.classList.remove('active');
+        }
+
+        function bindEvents() {
+            elements.btnAdd.addEventListener('click', () => {
+                addOption();
+                currentScene = null;
+            });
+
+            elements.optionInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addOption();
+                    currentScene = null;
+                }
+            });
+
+            elements.optionsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-delete')) {
+                    const index = parseInt(e.target.dataset.index);
+                    deleteOption(index);
+                    currentScene = null;
+                }
+            });
+
+            elements.btnClear.addEventListener('click', () => {
+                clearAllOptions();
+                currentScene = null;
+                document.querySelectorAll('.scene-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+            });
+
+            elements.btnStart.addEventListener('click', spin);
+
+            elements.btnClearLogs.addEventListener('click', clearAllLogs);
+
+            elements.btnSaveTemplate.addEventListener('click', saveCurrentAsTemplate);
+
+            elements.btnAddScene.addEventListener('click', createNewScene);
+
+            elements.sceneGrid.addEventListener('click', (e) => {
+                const sceneCard = e.target.closest('.scene-card');
+                if (!sceneCard) return;
+
+                if (e.target.classList.contains('btn-edit-scene')) {
+                    const sceneId = e.target.dataset.sceneId;
+                    const templateId = e.target.dataset.templateId;
+                    if (sceneId) {
+                        editScene(sceneId);
+                    } else if (templateId) {
+                        editTemplate(templateId);
+                    }
+                } else if (e.target.classList.contains('btn-delete-scene')) {
+                    const templateId = e.target.dataset.templateId;
+                    if (templateId) {
+                        deleteTemplate(templateId);
+                    }
+                } else {
+                    const sceneId = sceneCard.dataset.sceneId;
+                    const templateId = sceneCard.dataset.templateId;
+                    if (sceneId) {
+                        selectScene(sceneId);
+                    } else if (templateId) {
+                        selectTemplate(templateId);
+                    }
+                }
+            });
+
+            elements.modalOverlay.addEventListener('click', (e) => {
+                if (e.target === elements.modalOverlay) {
+                    hideModal();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                setupCanvas();
+                drawWheel();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
